@@ -82,6 +82,8 @@ A narração usa a voz do sistema e não baixa a voz Faber. Quando o sherpa-onnx
 
 **Qual modelo devo baixar primeiro?** Um modelo de texto pequeno em Q4 que caiba com folga na sua RAM. A ficha mostra a estimativa, mas ela não substitui um teste real.
 
+**O modelo não carrega ou está lento. O que faço?** Troque primeiro por um modelo menor em Q4 que caiba com folga na sua RAM; a ficha mostra a estimativa. Feche outros aplicativos pesados e tente de novo. Modelos muito grandes ficam como opção avançada. Veja [modelos](docs/modelos.md).
+
 **Meus dados ficam protegidos?** Conversas e arquivos ficam no seu computador. O cofre dos segredos é cifrado com uma chave aleatória guardada pelo sistema, **não todas as conversas**. Proteja também a sua conta do sistema e faça backup da pasta de dados com o app fechado.
 
 **Funciona no Mac Intel?** Não. O pacote Mac é só para Apple Silicon.
