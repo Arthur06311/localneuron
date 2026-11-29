@@ -995,6 +995,7 @@ function messageLog(scrollHeight: number, scrollTop: number, clientHeight: numbe
     scrollTo(options: { top: number }) {
       this.scrollTop = options.top;
     },
+    focus(_options?: { preventScroll?: boolean }) {},
   };
 }
 
@@ -1002,6 +1003,7 @@ function jumpButton() {
   const attrs: Record<string, string> = { "data-chat-jump": "" };
   return {
     hidden: true,
+    _hidden: true,
     textContent: "",
     hasAttribute(name: string) {
       return Object.hasOwn(attrs, name);
@@ -1108,6 +1110,48 @@ test("Ir para o fim aparece longe do fim, some ao voltar e o clique alcança a �
   }
 });
 
+test("esconder o botão focado devolve o foco ao histórico sem rolar de novo", () => {
+  const log = messageLog(1800, 30, 400);
+  const seen: { options: { preventScroll: boolean }; scrollTop: number }[] = [];
+  log.focus = (options: { preventScroll: boolean }) => {
+    seen.push({ options, scrollTop: log.scrollTop });
+  };
+  const button = jumpButton();
+  let active: unknown = button;
+  Object.defineProperty(button, "hidden", {
+    configurable: true,
+    get(this: { _hidden: boolean }) {
+      return this._hidden;
+    },
+    set(this: { _hidden: boolean }, value: boolean) {
+      this._hidden = value;
+      if (value && active === button) active = null;
+    },
+  });
+  button.hidden = false;
+  const doc = {
+    get activeElement() {
+      return active;
+    },
+  };
+  assert.equal(onJumpClick(jumpClick(button), log, doc), true);
+  assert.equal(button.hidden, true);
+  assert.equal(active, null);
+  assert.equal(log.scrollTop, 1800);
+  assert.deepEqual(seen, [{ options: { preventScroll: true }, scrollTop: 1800 }]);
+
+  seen.length = 0;
+  log.scrollTop = 12;
+  log.scrollHeight = 2400;
+  active = { id: "chat-input" };
+  button.hidden = false;
+  assert.equal(onJumpClick(jumpClick(button), log, doc), true);
+  assert.equal(log.scrollTop, 2400);
+  assert.equal(button.hidden, true);
+  assert.deepEqual(seen, []);
+  assert.equal((active as { id: string }).id, "chat-input");
+});
+
 test("o botão Ir para o fim reusa o fim do chat e fica fora da lista que o streaming reescreve", () => {
   assert.equal(ptBR["chat.jump"], "Ir para o fim");
   assert.equal(en["chat.jump"], "Jump to latest");
@@ -1143,7 +1187,14 @@ test("o botão Ir para o fim reusa o fim do chat e fica fora da lista que o stre
   assert.match(button, /aria-controls="chat-messages"/);
   assert.equal(button.includes("↓"), false);
   assert.match(chat, /class="chat-thread"/);
-  assert.match(chat, /b\.hasAttribute\("data-chat-bottom"\)/);
+  assert.equal(chat.includes("data-chat-bottom"), false);
+  assert.equal(chat.includes("chat.bottom"), false);
+  assert.equal("chat.bottom" in ptBR, false);
+  assert.equal("chat.bottom" in en, false);
+  assert.equal("chat.bottom.title" in ptBR, false);
+  assert.equal("chat.bottom.title" in en, false);
+  assert.match(helper, /page\?\.activeElement === button/);
+  assert.match(helper, /scroller\.focus\(\{ preventScroll: true \}\)/);
   const jumpCss = css.slice(css.indexOf(".chat-thread{"));
   assert.match(jumpCss, /\.chat-jump:focus-visible\{outline:3px solid var\(--focus,var\(--accent\)\)/);
   assert.match(jumpCss, /\.chat-jump\[hidden\]\{display:none\}/);

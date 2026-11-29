@@ -268,8 +268,6 @@ export default {
   'chat.input.hint': 'Enter sends · Shift+Enter adds a new line',
   'chat.tools.title': 'Internet, files, and computer access',
   'chat.tools': 'Tools',
-  'chat.bottom.title': 'Go to the latest message',
-  'chat.bottom': '↓ End',
   'chat.jump': 'Jump to latest',
   'chat.font': 'Larger text',
   'chat.stop': '■ Stop',

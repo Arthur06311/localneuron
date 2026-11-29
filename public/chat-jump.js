@@ -28,12 +28,15 @@ export function syncJumpButton(button, scroller) {
   return atBottom;
 }
 
-export function onJumpClick(event, scroller) {
+export function onJumpClick(event, scroller, doc) {
+  const page = doc === undefined ? globalThis.document : doc;
   const target = event?.target;
   const button = typeof target?.closest === 'function' ? target.closest('button') : null;
   if (!button?.hasAttribute?.('data-chat-jump')) return false;
   event.preventDefault?.();
+  const keepFocus = page?.activeElement === button;
   jumpToLatest(scroller);
   syncJumpButton(button, scroller);
+  if (keepFocus && typeof scroller?.focus === 'function') scroller.focus({ preventScroll: true });
   return true;
 }
