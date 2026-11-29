@@ -70,6 +70,7 @@ O fluxo de release só continua quando três valores são iguais: a tag `vX.Y.Z`
 - Salvar os membros de uma equipe volta a funcionar (#75).
 - Importar um PDF deixa de derrubar o backend do aplicativo de mesa (#98).
 - Excluir uma conversa deixa de falhar com o aviso de corpo JSON vazio (#131).
+- Excluir uma conversa também apaga o índice do anexo, na mesma transação. Se essa consulta falha, a conversa continua. O texto enviado que já está no registro `chat.sent` permanece. Enquanto uma resposta está em geração, a exclusão continua recusada. A busca da lista ignora espaços no começo e no fim; uma busca só com espaços mostra todas as conversas (#154).
 
 ### Segurança
 
