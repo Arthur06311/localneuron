@@ -8,6 +8,15 @@ import { Chats, localReply } from "../src/chat.js";
 import { Core } from "../src/core.js";
 import { CATALOG } from "../src/catalog.js";
 import { createApp } from "../src/server.js";
+import {
+  CHAT_BOTTOM_SLACK,
+  isAtBottom,
+  onJumpClick,
+  syncJumpButton,
+} from "../public/chat-jump.js";
+import { t, useLocale } from "../public/i18n.js";
+import ptBR from "../public/i18n/pt-BR.js";
+import en from "../public/i18n/en.js";
 
 const frame = (data: unknown) => "data: " + JSON.stringify(data) + "\r\n\r\n";
 function stream(text: string) {
@@ -976,4 +985,174 @@ test("O servidor entrega /chat-drop.js para soltar arquivos no Chat", async () =
     await core.close();
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+function messageLog(scrollHeight: number, scrollTop: number, clientHeight: number) {
+  return {
+    scrollHeight,
+    scrollTop,
+    clientHeight,
+    scrollTo(options: { top: number }) {
+      this.scrollTop = options.top;
+    },
+  };
+}
+
+function jumpButton() {
+  const attrs: Record<string, string> = { "data-chat-jump": "" };
+  return {
+    hidden: true,
+    textContent: "",
+    hasAttribute(name: string) {
+      return Object.hasOwn(attrs, name);
+    },
+    getAttribute(name: string) {
+      return Object.hasOwn(attrs, name) ? attrs[name] : null;
+    },
+    setAttribute(name: string, value: string) {
+      attrs[name] = String(value);
+    },
+  };
+}
+
+function jumpClick(button: ReturnType<typeof jumpButton>) {
+  return {
+    defaultPrevented: false,
+    target: {
+      closest(selector: string) {
+        return selector === "button" ? button : null;
+      },
+    },
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+  };
+}
+
+test("Ir para o fim aparece longe do fim, some ao voltar e o clique alcança a última mensagem", () => {
+  useLocale("pt-BR");
+  try {
+    assert.equal(CHAT_BOTTOM_SLACK, 90);
+    const log = messageLog(2000, 0, 500);
+    const button = jumpButton();
+    assert.equal(isAtBottom(log), false);
+    assert.equal(syncJumpButton(button, log), false);
+    assert.equal(button.hidden, false);
+    assert.equal(button.textContent, "Ir para o fim");
+    assert.equal(button.getAttribute("aria-label"), "Ir para o fim");
+
+    log.scrollTop = 2000 - 500 - 89;
+    assert.equal(syncJumpButton(button, log), true);
+    assert.equal(button.hidden, true);
+
+    log.scrollTop = 2000 - 500 - 90;
+    assert.equal(isAtBottom(log), false);
+    assert.equal(syncJumpButton(button, log), false);
+    assert.equal(button.hidden, false);
+
+    const event = jumpClick(button);
+    assert.equal(onJumpClick(event, log), true);
+    assert.equal(event.defaultPrevented, true);
+    assert.equal(log.scrollTop, log.scrollHeight);
+    assert.equal(isAtBottom(log), true);
+    assert.equal(button.hidden, true);
+
+    const ignored = {
+      defaultPrevented: false,
+      target: { closest: () => ({ hasAttribute: () => false }) },
+      preventDefault() {
+        this.defaultPrevented = true;
+      },
+    };
+    const parked = log.scrollTop;
+    assert.equal(onJumpClick(ignored, log), false);
+    assert.equal(ignored.defaultPrevented, false);
+    assert.equal(log.scrollTop, parked);
+    assert.equal(onJumpClick({ target: null }, log), false);
+
+    log.scrollTop = 40;
+    log.scrollHeight = 2600;
+    assert.equal(isAtBottom(log), false);
+    assert.equal(syncJumpButton(button, log), false);
+    assert.equal(button.hidden, false);
+    const duringReply = jumpClick(button);
+    assert.equal(onJumpClick(duringReply, log), true);
+    assert.equal(log.scrollTop, 2600);
+    assert.equal(button.hidden, true);
+
+    const follow = isAtBottom(log);
+    log.scrollHeight = 3100;
+    if (follow) log.scrollTop = log.scrollHeight;
+    assert.equal(follow, true);
+    assert.equal(log.scrollTop, 3100);
+    assert.equal(syncJumpButton(button, log), true);
+    assert.equal(button.hidden, true);
+
+    log.scrollTop = 120;
+    const stay = isAtBottom(log);
+    const kept = log.scrollTop;
+    log.scrollHeight = 3600;
+    if (stay) log.scrollTop = log.scrollHeight;
+    assert.equal(stay, false);
+    assert.equal(log.scrollTop, kept);
+    assert.equal(syncJumpButton(button, log), false);
+    assert.equal(button.hidden, false);
+
+    useLocale("en");
+    assert.equal(syncJumpButton(button, log), false);
+    assert.equal(button.textContent, "Jump to latest");
+    assert.equal(button.getAttribute("aria-label"), "Jump to latest");
+    assert.equal(t("chat.jump"), "Jump to latest");
+  } finally {
+    useLocale("pt-BR");
+  }
+});
+
+test("o botão Ir para o fim reusa o fim do chat e fica fora da lista que o streaming reescreve", () => {
+  assert.equal(ptBR["chat.jump"], "Ir para o fim");
+  assert.equal(en["chat.jump"], "Jump to latest");
+  const chat = readFileSync(resolve("public/chat.js"), "utf8");
+  const helper = readFileSync(resolve("public/chat-jump.js"), "utf8");
+  const css = readFileSync(resolve("public/workspace.css"), "utf8");
+  const server = readFileSync(resolve("src/server.ts"), "utf8");
+  assert.match(helper, /export const CHAT_BOTTOM_SLACK = 90/);
+  assert.match(
+    helper,
+    /scroller\.scrollHeight - scroller\.scrollTop - scroller\.clientHeight < slack/,
+  );
+  assert.match(chat, /atBottom = isAtBottom\(target\)/);
+  assert.match(
+    chat,
+    /if \(target\.querySelector\("\.guest-start"\)\) target\.scrollTop = 0;\s*else if \(atBottom\) target\.scrollTop = target\.scrollHeight;/,
+  );
+  assert.equal(
+    chat.includes("scrollHeight - target.scrollTop - target.clientHeight < 90"),
+    false,
+  );
+  assert.match(chat, /if \(onJumpClick\(e, \$\("#chat-messages"\)\)\) return;/);
+  assert.match(chat, /scroller\.id !== "chat-messages"/);
+  assert.equal(chat.split('id="chat-jump"').length, 2);
+  const jumpStart = chat.indexOf('<button type="button" class="chat-jump"');
+  const button = chat.slice(jumpStart, chat.indexOf("</button>", jumpStart) + "</button>".length);
+  assert.match(button, /type="button"/);
+  assert.match(button, /data-chat-jump/);
+  assert.match(button, /\shidden/);
+  assert.match(button, /data-i18n="chat\.jump"/);
+  assert.match(button, /data-i18n-aria="chat\.jump"/);
+  assert.match(button, /aria-label="\$\{t\('chat\.jump'\)\}"/);
+  assert.match(button, /aria-controls="chat-messages"/);
+  assert.equal(button.includes("↓"), false);
+  assert.match(chat, /class="chat-thread"/);
+  assert.match(chat, /b\.hasAttribute\("data-chat-bottom"\)/);
+  const jumpCss = css.slice(css.indexOf(".chat-thread{"));
+  assert.match(jumpCss, /\.chat-jump:focus-visible\{outline:3px solid var\(--focus,var\(--accent\)\)/);
+  assert.match(jumpCss, /\.chat-jump\[hidden\]\{display:none\}/);
+  assert.match(jumpCss, /html\[data-theme="dark"\] \.chat-jump/);
+  assert.match(jumpCss, /background:var\(--surface\)/);
+  assert.match(jumpCss, /color:var\(--ink\)/);
+  assert.equal(jumpCss.includes("↓"), false);
+  assert.match(
+    server,
+    /'\/chat-jump\.js':\['chat-jump\.js','application\/javascript'\]/,
+  );
 });

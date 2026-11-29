@@ -270,6 +270,7 @@ export default {
   'chat.tools': 'Tools',
   'chat.bottom.title': 'Go to the latest message',
   'chat.bottom': '↓ End',
+  'chat.jump': 'Jump to latest',
   'chat.font': 'Larger text',
   'chat.stop': '■ Stop',
   'chat.voice.record': 'Record a message',

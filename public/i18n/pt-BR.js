@@ -271,6 +271,7 @@ export default {
   'chat.tools': 'Ferramentas',
   'chat.bottom.title': 'Ir para a última mensagem',
   'chat.bottom': '↓ Fim',
+  'chat.jump': 'Ir para o fim',
   'chat.font': 'Aumentar o texto',
   'chat.stop': '■ Parar',
   'chat.voice.record': 'Gravar mensagem',
