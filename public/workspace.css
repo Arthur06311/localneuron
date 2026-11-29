@@ -134,3 +134,12 @@ body.chat-page .chat-message .message-text pre{font-size:.88em}
 .voice-wave[hidden]{display:none}
 
 .chat-composer .voice-button{padding:0}.voice-button svg{flex:none}
+
+/* Floating control at the corner of the message log. Tokens follow light and dark. */
+.chat-thread{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.chat-jump{position:absolute;z-index:3;right:22px;bottom:12px;margin:0;padding:8px 14px;min-height:36px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;line-height:1.2;box-shadow:0 4px 16px #0002;cursor:pointer}
+.chat-jump:hover{background:var(--surface-soft)}
+.chat-jump:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:3px}
+.chat-jump[hidden]{display:none}
+html[data-theme="dark"] .chat-jump{background:var(--surface);color:var(--ink);border-color:var(--border);box-shadow:0 6px 18px #0008}
+@media(max-width:720px){.chat-jump{right:10px;bottom:8px;padding:7px 12px;font-size:12px;min-height:34px}}

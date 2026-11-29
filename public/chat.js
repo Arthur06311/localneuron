@@ -22,6 +22,7 @@ import {
   recordSentMessage,
   syncChatInputHint,
 } from "./chat-input-hint.js";
+import { isAtBottom, onJumpClick, syncJumpButton } from "./chat-jump.js";
 import { mascotHTML } from "./mascot.js";
 import { replySpeedText } from "./reply-speed.js";
 import { createChatAssist } from "./chat-assist.js";
@@ -442,7 +443,7 @@ export function createChatUI({
             "";
       }
       $("#content").innerHTML =
-        `<div class="chat-layout"><aside class="chat-history" id="chat-history" aria-label="${t('chat.history.label')}" hidden><div class="chat-history-head"><strong>${t('chat.history.title')}</strong><button class="quiet" data-chat-history aria-label="${t('chat.history.close')}">×</button></div><button class="secondary" data-chat-new title="${newConversationShortcutTitle()}">${t('chat.history.new')}</button><input id="chat-search" class="history-search" placeholder="${t('chat.history.search')}" aria-label="${t('chat.history.search')}"><div id="chat-list"></div><div id="chat-manage"></div></aside><section class="chat-main" aria-label="${t('chat.main')}"><div class="chat-model-bar"><button class="secondary" data-chat-history aria-controls="chat-history" aria-expanded="false" title="${t('chat.history.label')}">${icon("history")}<span>${t('chat.history.title')}</span></button><label for="chat-model"><span class="sr-only">${t('chat.model.label')}</span><select id="chat-model">${available.map((m) => `<option value="${escape(m.id)}" ${preferred === m.id ? "selected" : ""}></option>`).join("") || `<option value="">${t('chat.model.empty')}</option>`}</select></label><button class="secondary" data-chat-new title="${newConversationShortcutTitle()}" aria-label="${t('chat.new')}">${icon("plus")}</button><button class="secondary" data-chat-settings title="${t('chat.settingsTitle')}">${icon("settings")}<span>${t('chat.settings')}</span></button></div>${!models.available ? `<div class="notice warn">${t("chat.needModel")} <button class="quiet" data-chat-library>${t("chat.openModels")}</button></div>` : ""}<div id="chat-approvals"></div><div id="chat-messages" class="chat-messages" role="log" aria-label="${t('chat.messages')}" aria-live="off" tabindex="0"></div><form id="chat-form" class="chat-composer">${noModelLoadedHtml(escape, { hidden: true })}${assist.toolbar()}<div class="quick-controls"><button type="button" class="quick-internet" data-chat-web aria-pressed="false" title="${t('chat.web.titleOff')}">${t('chat.web.quickOff')}</button><label class="effort-control" for="chat-effort"><span>${t('chat.effort')} <output id="effort-label"></output></span><input type="range" id="chat-effort" min="0" max="4" step="1" aria-describedby="effort-help"><span id="effort-help" class="sr-only">${t('chat.effortHelp')}</span></label></div><div class="voice-panel" data-voice-panel hidden><div class="voice-recording-line"><div class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong data-voice-time role="status"></strong><button class="quiet" type="button" data-voice-retry hidden>${t('chat.voice.retry')}</button><button class="quiet" type="button" data-voice-discard aria-label="${t('chat.voice.discardLabel')}">${t('chat.voice.discard')}</button></div><small data-voice-hint></small></div><label class="sr-only" for="chat-input">${t('chat.input.label')}</label><textarea id="chat-input" rows="2" maxlength="131072" placeholder="${t('chat.input.placeholder')}" required></textarea><p id="chat-input-hint" class="chat-input-hint" data-i18n="chat.input.hint" hidden></p><div class="composer-bottom"><div class="composer-tools"><button type="button" class="quiet" data-chat-settings title="${t('chat.tools.title')}">${t('chat.tools')}</button><button type="button" class="quiet" data-chat-bottom title="${t('chat.bottom.title')}">${t('chat.bottom')}</button><button type="button" class="quiet" data-chat-font aria-pressed="false" title="${t('chat.font')}">A＋</button></div><span id="chat-status" role="status"></span><button type="button" class="secondary" data-chat-stop hidden>${t('chat.stop')}</button><button type="button" class="voice-button" data-chat-voice aria-label="${t('chat.voice.record')}" title="${t('chat.voice.record')}"></button><button type="submit" class="primary" id="chat-send">${t('chat.send')} ${icon("arrow")}</button></div></form><p class="chat-footnote" id="chat-connection-note"></p></section></div><dialog class="chat-settings-dialog" id="chat-settings"><div class="dialog-head"><h2>${t('chat.dialog.title')}</h2><button class="icon-button" data-chat-settings-close aria-label="${t('chat.dialog.close')}">×</button></div><div class="actions"><button class="secondary" data-chat-library>${t('chat.dialog.download')}</button>${models.mlx_available ? `<button class="secondary" data-import-mlx>${t("chat.dialog.mlx")}</button>` : ""}</div><button class="quiet" data-voice-settings>${t('chat.dialog.voice')}</button><div id="model-guidance" class="model-guidance"></div>${optionsHTML()}<div class="optimization-control"><span class="plan-tag">PRO</span><label>${t("chat.optimize.label")}<select id="chat-optimization">${[['manual',t('chat.optimize.manual')],['economy',t('chat.optimize.economy')],['balanced',t('chat.optimize.balanced')],['extended',t('chat.optimize.extended')]].map(([k,l])=>`<option value="${k}" ${optimization===k?"selected":""}>${l}</option>`).join("")}</select></label><p>${t('chat.optimize.help')}</p></div>${accessHTML()}</dialog>`;
+        `<div class="chat-layout"><aside class="chat-history" id="chat-history" aria-label="${t('chat.history.label')}" hidden><div class="chat-history-head"><strong>${t('chat.history.title')}</strong><button class="quiet" data-chat-history aria-label="${t('chat.history.close')}">×</button></div><button class="secondary" data-chat-new title="${newConversationShortcutTitle()}">${t('chat.history.new')}</button><input id="chat-search" class="history-search" placeholder="${t('chat.history.search')}" aria-label="${t('chat.history.search')}"><div id="chat-list"></div><div id="chat-manage"></div></aside><section class="chat-main" aria-label="${t('chat.main')}"><div class="chat-model-bar"><button class="secondary" data-chat-history aria-controls="chat-history" aria-expanded="false" title="${t('chat.history.label')}">${icon("history")}<span>${t('chat.history.title')}</span></button><label for="chat-model"><span class="sr-only">${t('chat.model.label')}</span><select id="chat-model">${available.map((m) => `<option value="${escape(m.id)}" ${preferred === m.id ? "selected" : ""}></option>`).join("") || `<option value="">${t('chat.model.empty')}</option>`}</select></label><button class="secondary" data-chat-new title="${newConversationShortcutTitle()}" aria-label="${t('chat.new')}">${icon("plus")}</button><button class="secondary" data-chat-settings title="${t('chat.settingsTitle')}">${icon("settings")}<span>${t('chat.settings')}</span></button></div>${!models.available ? `<div class="notice warn">${t("chat.needModel")} <button class="quiet" data-chat-library>${t("chat.openModels")}</button></div>` : ""}<div id="chat-approvals"></div><div class="chat-thread"><div id="chat-messages" class="chat-messages" role="log" aria-label="${t('chat.messages')}" aria-live="off" tabindex="0"></div><button type="button" class="chat-jump" id="chat-jump" data-chat-jump hidden data-i18n="chat.jump" data-i18n-aria="chat.jump" aria-controls="chat-messages" aria-label="${t('chat.jump')}">${t('chat.jump')}</button></div><form id="chat-form" class="chat-composer">${noModelLoadedHtml(escape, { hidden: true })}${assist.toolbar()}<div class="quick-controls"><button type="button" class="quick-internet" data-chat-web aria-pressed="false" title="${t('chat.web.titleOff')}">${t('chat.web.quickOff')}</button><label class="effort-control" for="chat-effort"><span>${t('chat.effort')} <output id="effort-label"></output></span><input type="range" id="chat-effort" min="0" max="4" step="1" aria-describedby="effort-help"><span id="effort-help" class="sr-only">${t('chat.effortHelp')}</span></label></div><div class="voice-panel" data-voice-panel hidden><div class="voice-recording-line"><div class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong data-voice-time role="status"></strong><button class="quiet" type="button" data-voice-retry hidden>${t('chat.voice.retry')}</button><button class="quiet" type="button" data-voice-discard aria-label="${t('chat.voice.discardLabel')}">${t('chat.voice.discard')}</button></div><small data-voice-hint></small></div><label class="sr-only" for="chat-input">${t('chat.input.label')}</label><textarea id="chat-input" rows="2" maxlength="131072" placeholder="${t('chat.input.placeholder')}" required></textarea><p id="chat-input-hint" class="chat-input-hint" data-i18n="chat.input.hint" hidden></p><div class="composer-bottom"><div class="composer-tools"><button type="button" class="quiet" data-chat-settings title="${t('chat.tools.title')}">${t('chat.tools')}</button><button type="button" class="quiet" data-chat-font aria-pressed="false" title="${t('chat.font')}">A＋</button></div><span id="chat-status" role="status"></span><button type="button" class="secondary" data-chat-stop hidden>${t('chat.stop')}</button><button type="button" class="voice-button" data-chat-voice aria-label="${t('chat.voice.record')}" title="${t('chat.voice.record')}"></button><button type="submit" class="primary" id="chat-send">${t('chat.send')} ${icon("arrow")}</button></div></form><p class="chat-footnote" id="chat-connection-note"></p></section></div><dialog class="chat-settings-dialog" id="chat-settings"><div class="dialog-head"><h2>${t('chat.dialog.title')}</h2><button class="icon-button" data-chat-settings-close aria-label="${t('chat.dialog.close')}">×</button></div><div class="actions"><button class="secondary" data-chat-library>${t('chat.dialog.download')}</button>${models.mlx_available ? `<button class="secondary" data-import-mlx>${t("chat.dialog.mlx")}</button>` : ""}</div><button class="quiet" data-voice-settings>${t('chat.dialog.voice')}</button><div id="model-guidance" class="model-guidance"></div>${optionsHTML()}<div class="optimization-control"><span class="plan-tag">PRO</span><label>${t("chat.optimize.label")}<select id="chat-optimization">${[['manual',t('chat.optimize.manual')],['economy',t('chat.optimize.economy')],['balanced',t('chat.optimize.balanced')],['extended',t('chat.optimize.extended')]].map(([k,l])=>`<option value="${k}" ${optimization===k?"selected":""}>${l}</option>`).join("")}</select></label><p>${t('chat.optimize.help')}</p></div>${accessHTML()}</dialog>`;
       document.querySelectorAll("#chat-model option").forEach((option) => {
         const model = available.find((item) => item.id === option.value);
         if (model) writeChatModelLabel(option, model.name);
@@ -578,8 +579,7 @@ export function createChatUI({
       $("#chat-manage").innerHTML = manageHTML;
     const messages = selected()?.messages || [],
       target = $("#chat-messages"),
-      atBottom =
-        target.scrollHeight - target.scrollTop - target.clientHeight < 90;
+      atBottom = isAtBottom(target);
     const approvals = assistant.approvals.filter((a) => a.chat_id === current);
     const approvalHTML = approvals
       .map(
@@ -670,6 +670,7 @@ export function createChatUI({
       composer.placeholder = editing
         ? t("chat.edit.placeholder")
         : t("chat.input.placeholder");
+    syncJumpButton($("#chat-jump"), target);
   }
   async function send(retry = false) {
     if (preparing || pending() || voice.busy() || assist.busy()) return;
@@ -763,6 +764,7 @@ export function createChatUI({
       chats = await api("/chats");
       draw();
       $("#chat-messages")?.scrollTo({ top: $("#chat-messages").scrollHeight });
+      syncJumpButton($("#chat-jump"), $("#chat-messages"));
     } catch (error) {
       toast(error.message);
     } finally {
@@ -891,7 +893,17 @@ export function createChatUI({
     if (!history.hidden) $("#chat-search").focus();
     else $(".chat-model-bar [data-chat-history]")?.focus();
   }
+  document.addEventListener(
+    "scroll",
+    (event) => {
+      const scroller = event.target;
+      if (!scroller || scroller.id !== "chat-messages") return;
+      syncJumpButton($("#chat-jump"), scroller);
+    },
+    true,
+  );
   document.addEventListener("click", async (e) => {
+    if (onJumpClick(e, $("#chat-messages"))) return;
     const b = e.target.closest("button");
     if (!b) return;
     try {
@@ -905,11 +917,6 @@ export function createChatUI({
         $("#chat-settings").showModal();
       else if (b.hasAttribute("data-chat-settings-close"))
         $("#chat-settings").close();
-      else if (b.hasAttribute("data-chat-bottom"))
-        $("#chat-messages").scrollTo({
-          top: $("#chat-messages").scrollHeight,
-          behavior: "smooth",
-        });
       else if (b.hasAttribute("data-chat-font")) {
         const large = $(".chat-main").classList.toggle("large-text");
         localStorage.setItem("colmeia-large-text", String(large));
@@ -1008,6 +1015,7 @@ export function createChatUI({
         lastHTML = "";
         draw();
         $("#chat-messages").scrollTop = $("#chat-messages").scrollHeight;
+        syncJumpButton($("#chat-jump"), $("#chat-messages"));
       } else if (b.dataset.guestStart) {
         if (!isVisible() || !$("#chat-input") || preparing || pending() || voice.busy() || assist.busy()) return;
         const prompt = guestStartPrompt(b.dataset.guestStart);
