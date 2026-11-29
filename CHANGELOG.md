@@ -20,7 +20,7 @@ O fluxo de release só continua quando três valores são iguais: a tag `vX.Y.Z`
 - O gateway do Modo servidor escuta só na rede local, na porta 52416, com pareamento por código de seis dígitos e chave por máquina. Enquanto o EXO está ligado, a porta 52415 continua sem senha (#59).
 - O site ganha SEO, página 404 e a escolha do idioma pelo navegador (#62).
 - A especificação da tela Equipes entra em `docs/design/equipes/`, com marcas e mockup. Minha equipe permanece (#66).
-- Quem ainda tem cofre com senha fica com uma cópia datada. O Chat abre com a chave da máquina. Para trazer as conversas de volta, vá em Configurações e use Importar cópia com a senha, com a senha de antes (#69).
+- Quem ainda tem cofre com senha fica com uma cópia datada. O Chat abre com a chave da máquina. O botão Importar cópia com a senha só aparece em Configurações se a cópia tiver a pasta do banco. Importar substitui as conversas atuais: elas ficam guardadas à parte e somem do aplicativo. Para trazer as conversas de volta, vá em Configurações e use Importar cópia com a senha, com a senha de antes (#69).
 - No chat vazio, uma linha discreta diz “Funciona sem internet: tudo roda no seu computador” (#103).
 - No primeiro uso da narração, o Estúdio mostra um teste de cerca de 5 segundos com a voz em português brasileiro do sistema e o botão **Ouvir amostra**. Sem voz pt-BR, a tela indica onde instalá-la. Quem já escolheu uma voz, ouviu a amostra ou gerou uma narração não vê o teste outra vez (#109).
 - Na primeira sessão, com o chat vazio, aparece o card **Comece sem conta** com três pedidos prontos: resumir um texto, escrever um e-mail e explicar um conceito. Um clique envia o pedido ao chat neste computador, sem conta. O card some depois da primeira conversa ou quando a pessoa fecha (#110).
@@ -48,12 +48,12 @@ O fluxo de release só continua quando três valores são iguais: a tag `vX.Y.Z`
 - O navegador da IA aplica a mesma política de endereço público ao WebSocket (`ws` e `wss`).
 - Uma conexão MCP local deixa de aceitar um shell como comando (`/bin/bash`, `cmd.exe` e equivalentes). O comando precisa ser o caminho absoluto do programa, e os argumentos vão no campo separado. Uma conexão já salva que apontava para um shell falha no próximo teste até ser editada em Conexões: aponte o comando para o programa e passe os argumentos à parte.
 - HTTPS de uma conexão MCP para IP privado ou VPN (Tailscale) só funciona se a conexão estiver marcada como rede confiável. A opção nasce desligada. Uma conexão antiga nessa situação pode ser editada em Conexões e marcada.
-- O aplicativo abre direto no Chat, na primeira execução e na atualização. A confirmação da senha do cofre antigo deixa de aparecer: a cópia datada é guardada sozinha, sem pedir senha, código ou PIN. Para trazer as conversas de volta, vá em Configurações e use Importar cópia com a senha, com a senha de antes (#77).
-- O aplicativo abre direto, sem tela de desbloqueio; a chave do cofre fica no armazenamento seguro do sistema. Quem ainda tem senha confirma uma vez, e a interface deixa de oferecer desbloqueio e senha (#50).
+- O aplicativo abre direto no Chat, na primeira execução e na atualização. A confirmação da senha do cofre antigo deixa de aparecer: a cópia datada é guardada sozinha, sem pedir senha, código ou PIN. O botão Importar cópia com a senha só aparece se a cópia tiver a pasta do banco. Importar substitui as conversas atuais: elas ficam guardadas à parte e somem do aplicativo. Para trazer as conversas de volta, vá em Configurações e use Importar cópia com a senha, com a senha de antes (#77).
+- O aplicativo abre direto, sem tela de desbloqueio; a chave do cofre fica no armazenamento seguro do sistema, e a interface deixa de oferecer desbloqueio e senha (#50).
 - A tela Equipes passa a esse nome, em pt-BR, com o visual grafite. Os identificadores internos continuam `crews` e `/v1/crews` (#58).
 - O download de Linux no site oferece o AppImage da 0.28.1, junto do DEB e do pacote Arch (#60).
 - Os tokens de cor da página Equipes passam a usar os mesmos nomes do mockup (#61).
-- O aplicativo passa ao visual grafite partilhado (`public/tokens.css`). A tela Preferências passa a se chamar Configurações (#63).
+- O aplicativo passa ao visual grafite compartilhado (`public/tokens.css`). A tela Preferências passa a se chamar Configurações (#63).
 - A pasta `website/` em main fica vazia de propósito e deixa de ser o site. O site publicado mora na branch `gh-pages` (#64).
 - O site em `gh-pages` adota o visual sóbrio e o guia de instalação do Linux deixa de citar o ZIP antigo (`Instalar.zip`) (#65).
 - A tela Equipes segue a especificação visual: visão, lista, conversa, painel e marcas. O menor modelo local vem primeiro, e modelos grandes ficam só para o coordenador, em Avançado (#67).
@@ -78,7 +78,7 @@ O fluxo de release só continua quando três valores são iguais: a tag `vX.Y.Z`
 ### Avisos de atualização
 
 - Os recursos avançados passam a exigir uma assinatura Pro ativa, com o diálogo de upgrade, antes de executar. Enquanto a cobrança desta instalação não está ligada, Meu plano explica que a compra abre neste aplicativo só quando a URL e a chave pública estiverem configuradas, e que esta compilação não inicia cobrança (#104).
-- Quem ainda tem o cofre antigo fica com uma cópia datada. Para trazer as conversas de volta, vá em Configurações e use Importar cópia com a senha, com a senha de antes (#69, #77).
+- Quem ainda tem o cofre antigo fica com uma cópia datada. O botão Importar cópia com a senha só aparece se a cópia tiver a pasta do banco. Importar substitui as conversas atuais: elas ficam guardadas à parte e somem do aplicativo. Para trazer as conversas de volta, vá em Configurações e use Importar cópia com a senha, com a senha de antes (#69, #77).
 - O Electron do aplicativo passa à versão 45.
 - Uma conexão MCP local deixa de aceitar um shell como comando. Uma conexão já salva que apontava para um shell falha no próximo teste até ser editada em Conexões.
 - A consulta automática de versão vem desligada em instalação nova (#78).
