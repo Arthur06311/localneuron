@@ -435,10 +435,11 @@ export class Chats {
   }
   async remove(id: string) {
     if (this.jobs.has(id)) throw new Error("Pare a resposta antes de excluir.");
-    return this.core.store.tx((state, entries) => {
+    return this.core.store.tx((state, entries, side) => {
       if (!state || this.core.vault.locked) throw new Error("Cofre bloqueado");
       state.chats = (state.chats || []).filter((c) => c.id !== id);
       this.core.append(state, entries, "chat.deleted", { id });
+      side.query("DELETE FROM attachment_chunks WHERE chat_id = $1", [id]);
       return { ok: true };
     });
   }

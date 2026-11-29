@@ -87,7 +87,7 @@ function prune(chats) {
 export function conversationGroups(chats, query = '', noModel = '') {
   const source = Array.isArray(chats) ? chats : [];
   prune(source);
-  const needle = fold(query);
+  const needle = fold(query).trim();
   const filtered = needle ? source.filter((chat) => matches(chat, needle)) : source;
   const byRecent = (a, b) => (b.at || 0) - (a.at || 0);
   const groups = [];

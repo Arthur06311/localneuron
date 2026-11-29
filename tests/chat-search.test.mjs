@@ -86,6 +86,19 @@ test('acao encontra ação no título e no texto', () => {
   assert.deepEqual(ids(conversationGroups(chats, 'ação', 'Sem modelo')), ['body', 'title', 'plain']);
 });
 
+test('espaços nas pontas da busca não escondem a conversa', () => {
+  const chats = [
+    chat('exact', 'Fermento', 10, { preferred_model: 'modelo-a', messages: [{ content: 'lista' }] }),
+    chat('body', 'Notas', 20, { messages: [{ content: 'preciso de fermento' }] }),
+    chat('accent', 'Ação', 25, { messages: [{ content: 'revisar' }] }),
+    chat('miss', 'Outra', 30, { messages: [{ content: 'farinha' }] }),
+  ];
+  assert.deepEqual(ids(conversationGroups(chats, '  fermento  ', 'Sem modelo')), ['body', 'exact']);
+  assert.deepEqual(ids(conversationGroups(chats, 'fermento ', 'Sem modelo')), ['body', 'exact']);
+  assert.deepEqual(ids(conversationGroups(chats, '   ', 'Sem modelo')), ['miss', 'accent', 'body', 'exact']);
+  assert.deepEqual(ids(conversationGroups(chats, '\nação\n', 'Sem modelo')), ['accent']);
+});
+
 test('a busca ignora maiúsculas no título e nas mensagens', () => {
   const chats = [
     chat('title', 'Relatorio mensal', 10, {
