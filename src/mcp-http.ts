@@ -123,7 +123,7 @@ export async function probeMcp(url: string, timeoutMs: number, signal?: AbortSig
     {
       protocolVersion: "2024-11-05",
       capabilities: {},
-      clientInfo: { name: "LocalNeuron", version: "0.28.1" },
+      clientInfo: { name: "LocalNeuron", version: "0.29.0" },
     },
     timeoutMs,
     signal,
