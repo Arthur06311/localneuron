@@ -92,7 +92,7 @@ A narração usa a voz do sistema e não baixa a voz Faber. Quando o sherpa-onnx
 
 **Como faço backup das minhas conversas?** Feche o app e copie a pasta de dados inteira, a que contém `workspace/`; o backup só das chaves cifradas não inclui as conversas. Para restaurar no app desktop, use o botão **Abrir uma pasta de dados existente** e escolha essa pasta; veja [dados e backup](docs/configuracao.md#dados-e-backup).
 
-**Como desinstalo o LocalNeuron e apago meus dados?** Faça antes um backup da pasta de dados (veja a pergunta anterior) e feche o app. Remover o aplicativo não apaga os dados: para apagá-los, exclua a pasta de dados, que ainda se chama `Colmeia` e fica na pasta de dados do seu sistema; veja [dados e backup](docs/configuracao.md#dados-e-backup). Modelos que você usa a partir da pasta do LM Studio não ficam nessa pasta e não são apagados.
+**Como desinstalo o LocalNeuron e apago meus dados?** Faça antes um backup da pasta de dados (veja a pergunta anterior) e feche o app. Remover o aplicativo não apaga os dados: para apagá-los, exclua a pasta de dados, que normalmente é `~/Library/Application Support/Colmeia/` no Mac, `%APPDATA%/Colmeia/` no Windows e `${XDG_CONFIG_HOME:-~/.config}/Colmeia/` no Linux. Instalações antigas no Mac podem usar `Colmeia-data/`, ao lado do aplicativo, e se você abriu outra pasta pelo botão **Abrir uma pasta de dados existente**, apague essa pasta. Modelos que você usa a partir da pasta do LM Studio não ficam nessa pasta e não são apagados; veja [dados e backup](docs/configuracao.md#dados-e-backup).
 
 **Em quais sistemas funciona?** No Mac com Apple Silicon (`.dmg`), no Windows x64 (`.zip`) e no Linux x64 (`.zip` com instalador). Os pacotes ainda são alfa de teste; veja [plataformas](docs/plataformas.md).
 
