@@ -78,6 +78,8 @@ A narração usa a voz do sistema e não baixa a voz Faber. Quando o sherpa-onnx
 
 **É grátis?** Baixar e rodar modelos locais compatíveis não exige pagamento nem conta em provedor de IA. O plano Pro é opcional e a cobrança ainda não está ativada.
 
+**Preciso criar uma conta?** Não: o app não pede cadastro nem login, e conversar com um modelo local não exige conta em provedor de IA. Uma conta só entra se você ligar algo opcional, como um token do Hugging Face para modelos restritos ou um serviço externo.
+
 **Preciso do LM Studio?** Não. O LocalNeuron tem motores próprios. Se você já tem GGUFs na pasta do LM Studio, eles são encontrados e reutilizados sem copiar os pesos. Veja a [comparação](docs/comparacao-lm-studio.md).
 
 **Qual modelo devo baixar primeiro?** Um modelo de texto pequeno em Q4 que caiba com folga na sua RAM. A ficha mostra a estimativa, mas ela não substitui um teste real.
@@ -87,6 +89,10 @@ A narração usa a voz do sistema e não baixa a voz Faber. Quando o sherpa-onnx
 **O Chat lê PDFs e arquivos de texto?** Sim: dá para anexar PDF, texto, DOCX, planilhas e arquivos de código; o conteúdo é dividido em trechos no seu computador e o modelo consulta esses trechos na conversa. Com um modelo de embeddings instalado, os PDFs e textos também ganham busca semântica. Ao excluir a conversa, o índice do anexo também é apagado.
 
 **Meus dados ficam protegidos?** Conversas e arquivos ficam no seu computador. O cofre dos segredos é cifrado com uma chave aleatória guardada pelo sistema, **não todas as conversas**. Proteja também a sua conta do sistema e faça backup da pasta de dados com o app fechado.
+
+**Como faço backup das minhas conversas?** Feche o app e copie a pasta de dados inteira, a que contém `workspace/`; o backup só das chaves cifradas não inclui as conversas. Para restaurar no app desktop, use o botão **Abrir uma pasta de dados existente** e escolha essa pasta; veja [dados e backup](docs/configuracao.md#dados-e-backup).
+
+**Como desinstalo o LocalNeuron e apago meus dados?** Faça antes um backup da pasta de dados (veja a pergunta anterior) e feche o app. Remover o aplicativo não apaga os dados: para apagá-los, exclua a pasta de dados, que ainda se chama `Colmeia` e fica na pasta de dados do seu sistema; veja [dados e backup](docs/configuracao.md#dados-e-backup). Modelos que você usa a partir da pasta do LM Studio não ficam nessa pasta e não são apagados.
 
 **Em quais sistemas funciona?** No Mac com Apple Silicon (`.dmg`), no Windows x64 (`.zip`) e no Linux x64 (`.zip` com instalador). Os pacotes ainda são alfa de teste; veja [plataformas](docs/plataformas.md).
 
