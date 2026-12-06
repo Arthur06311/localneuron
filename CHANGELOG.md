@@ -39,6 +39,8 @@ O fluxo de release só continua quando três valores são iguais: a tag `vX.Y.Z`
 - O Chat chama ferramentas de servidores MCP por HTTP JSON-RPC. A lista fica em Configurações, começa vazia e é gravada neste computador. HTTP só neste computador; na internet, o endereço precisa ser HTTPS (#148).
 - A busca da lista de conversas casa com o título ou com o texto de uma mensagem, sem diferenciar maiúsculas nem acentos (#150).
 - Se a pessoa sobe no histórico, o Chat mostra **Ir para o fim**. O clique volta à mensagem mais recente (#153).
+- O README responde se o Chat lê PDF, texto, DOCX, planilha e código, e em quais sistemas o aplicativo funciona (#157).
+- O README explica que não é preciso criar conta para conversar com um modelo local. O backup é a pasta de dados inteira, com o aplicativo fechado, e a restauração usa **Abrir uma pasta de dados existente**. Desinstalar não apaga essa pasta (#158).
 
 ### Alterado
 
@@ -62,8 +64,8 @@ O fluxo de release só continua quando três valores são iguais: a tag `vX.Y.Z`
 - O Electron e o `@electron/fuses` sobem de versão, e WasmTrapHandlers fica explícito em Enabled (#94).
 - Quando a consulta de versões falha, Configurações explica o que aconteceu e oferece **Tentar de novo** (#101).
 - O item da página atual volta a mostrar **Atual**. O foco visível da navegação e da tela Equipes fica acima do contraste pedido (#102).
-- Oito pacotes npm sobem de versão. O `postgres` permanece em 3.4.9, e o major 4 fica para um PR próprio (#120).
-- As atualizações automáticas de dependências sobem pacotes npm e as ações do CodeQL (#118, #129, #139, #151, #152).
+- Oito pacotes npm sobem de versão. O major 4 do `postgres` fica para um PR próprio (#120).
+- As atualizações automáticas de dependências sobem pacotes npm e as ações do CodeQL. O Electron fica em 45.6.0 e o pacote npm `postgres` no patch 3.4.10 (#118, #129, #139, #151, #152, #159).
 
 ### Corrigido
 
