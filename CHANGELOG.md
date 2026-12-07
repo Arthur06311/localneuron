@@ -8,7 +8,7 @@ O fluxo de release só continua quando três valores são iguais: a tag `vX.Y.Z`
 
 ## [Não publicado]
 
-## [0.29.0] - 2026-11-29
+## [0.29.0] - 2026-12-06
 
 ### Adicionado
 
@@ -41,11 +41,13 @@ O fluxo de release só continua quando três valores são iguais: a tag `vX.Y.Z`
 - Se a pessoa sobe no histórico, o Chat mostra **Ir para o fim**. O clique volta à mensagem mais recente (#153).
 - O README responde se o Chat lê PDF, texto, DOCX, planilha e código, e em quais sistemas o aplicativo funciona (#157).
 - O README explica que não é preciso criar conta para conversar com um modelo local. O backup é a pasta de dados inteira, com o aplicativo fechado, e a restauração usa **Abrir uma pasta de dados existente**. Desinstalar não apaga essa pasta (#158).
+- O README explica que a placa de vídeo não é obrigatória: o motor de texto usa Metal no Mac com Apple Silicon e a CPU nos pacotes de Windows e Linux x64. O aplicativo avisa de uma versão nova e não instala sozinho; em Configurações, Atualizações, dá para ligar o aviso ou verificar na hora (#160).
 
 ### Alterado
 
 - As mensagens ao abrir um espaço dizem “banco de dados”.
 - No Chat, o seletor de modelo e o nome da IA na mensagem traduzem os sufixos curtos integrado, MLX integrado, pasta externa e Rede EXO. Em inglês, integrado fica built-in.
+- Os textos fixos do Chat assistido passam ao catálogo de pt-BR e de inglês. Trechos consultados, trechos locais e mensagens encontradas concordam no singular e no plural. Também entram ramificar, memória, busca, comandos reutilizáveis, a rejeição de anexo e a falha de leitura (#161).
 - Uma conexão MCP pode ser editada em Conexões. Dá para corrigir o comando, os argumentos e a opção rede confiável. A validação é a mesma de uma conexão nova. O token permanece se o campo ficar vazio e o endereço não mudar de origem. Trocar a origem sem um token novo apaga o antigo. Remover token apaga o token guardado. A lista de conexões não devolve comando nem argumentos; eles só aparecem ao editar.
 - O navegador da IA aplica a mesma política de endereço público ao WebSocket (`ws` e `wss`).
 - Uma conexão MCP local deixa de aceitar um shell como comando (`/bin/bash`, `cmd.exe` e equivalentes). O comando precisa ser o caminho absoluto do programa, e os argumentos vão no campo separado. Uma conexão já salva que apontava para um shell falha no próximo teste até ser editada em Conexões: aponte o comando para o programa e passe os argumentos à parte.
