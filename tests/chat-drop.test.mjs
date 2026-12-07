@@ -140,9 +140,18 @@ test('o arrastar e soltar reusa o fluxo Anexar, a allowlist e os textos', () => 
   const block = server.slice(start, server.indexOf('};', start));
   assert.match(assist, /from\s+["']\.\/chat-drop\.js["']/);
   assert.match(assist, /attachmentRejection\(file, attachments\(target\)\.length\)/);
-  assert.equal(assist.split(LIMIT).length - 1, 1);
-  assert.equal(assist.split(': limite de 12 MiB.').length - 1, 1);
-  assert.equal(assist.split(TYPE).length - 1, 1);
+  assert.equal(assist.split('t("assist.reject.limit")').length - 1, 1);
+  assert.equal(assist.split('format("assist.reject.size"').length - 1, 1);
+  assert.equal(assist.split('t("assist.reject.type")').length - 1, 1);
+  assert.equal(assist.includes(LIMIT), false);
+  assert.equal(assist.includes(': limite de 12 MiB.'), false);
+  assert.equal(assist.includes(TYPE), false);
+  assert.equal(ptBR['assist.reject.limit'], LIMIT);
+  assert.equal(ptBR['assist.reject.size'], '{name}: limite de 12 MiB.');
+  assert.equal(ptBR['assist.reject.type'], TYPE);
+  assert.equal(en['assist.reject.limit'], 'Use up to four attachments per message.');
+  assert.equal(en['assist.reject.size'], '{name}: 12 MiB limit.');
+  assert.equal(en['assist.reject.type'], 'Use PDF, DOCX, XLSX, CSV, text, or code files.');
   assert.equal(drop.includes(LIMIT) || drop.includes(TYPE), false);
   assert.match(
     block,

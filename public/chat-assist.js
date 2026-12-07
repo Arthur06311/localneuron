@@ -1,55 +1,33 @@
 import { format, t } from "./i18n.js";
 import { createChatDrop } from "./chat-drop.js";
-const presets = [
-  [
-    "Resumir documento",
-    "Resuma os anexos em tópicos, destaque decisões e pendências e cite os trechos usados. Se algo não estiver nos arquivos, diga isso.",
-  ],
-  [
-    "Revisar texto",
-    "Revise o texto abaixo, preservando meu tom. Entregue a versão revisada e explique as principais mudanças:\n\n",
-  ],
-  [
-    "Explicar código",
-    "Explique o código anexado, suas entradas, saídas e possíveis problemas. Use exemplos pequenos e cite o arquivo.",
-  ],
-  [
-    "Encontrar um bug",
-    "Analise o problema abaixo. Diferencie fatos de hipóteses, proponha uma correção mínima e testes úteis. Não afirme ter executado testes:\n\n",
-  ],
-  [
-    "Planejar projeto",
-    "Ajude a organizar este projeto em objetivo, etapas, entregas e próximos passos. Pergunte o que estiver faltando:\n\n",
-  ],
-  [
-    "Pesquisar com fontes",
-    "Pesquise o assunto abaixo usando as ferramentas web habilitadas. Cite as URLs realmente consultadas e indique incertezas:\n\n",
-  ],
-  [
-    "Comparar opções",
-    "Compare estas opções numa tabela com vantagens, limitações e critérios de escolha. Não invente dados ausentes:\n\n",
-  ],
-  [
-    "Extrair uma tabela",
-    "Extraia dos anexos uma tabela com os dados relevantes e a fonte de cada linha. Marque informações ausentes.",
-  ],
-  [
-    "Escrever e-mail",
-    "Crie um rascunho de e-mail claro e curto, sem enviá-lo. Contexto e destinatário:\n\n",
-  ],
-  [
-    "Aprender um assunto",
-    "Explique este assunto do básico ao prático. Use uma analogia, um exemplo e três perguntas para conferir meu entendimento:\n\n",
-  ],
-  [
-    "Melhorar uma ideia",
-    "Explore esta ideia: problema que resolve, público, diferenciais, riscos e um experimento simples para testar:\n\n",
-  ],
-  [
-    "Preparar apresentação",
-    "Prepare um roteiro de apresentação com título, mensagem principal e tópicos de cada slide a partir deste conteúdo:\n\n",
-  ],
-];
+function presets() {
+  return [
+    [t("assist.preset.summarize.name"), t("assist.preset.summarize.text")],
+    [t("assist.preset.review.name"), t("assist.preset.review.text")],
+    [t("assist.preset.explain.name"), t("assist.preset.explain.text")],
+    [t("assist.preset.bug.name"), t("assist.preset.bug.text")],
+    [t("assist.preset.plan.name"), t("assist.preset.plan.text")],
+    [t("assist.preset.research.name"), t("assist.preset.research.text")],
+    [t("assist.preset.compare.name"), t("assist.preset.compare.text")],
+    [t("assist.preset.table.name"), t("assist.preset.table.text")],
+    [t("assist.preset.email.name"), t("assist.preset.email.text")],
+    [t("assist.preset.learn.name"), t("assist.preset.learn.text")],
+    [t("assist.preset.idea.name"), t("assist.preset.idea.text")],
+    [t("assist.preset.slides.name"), t("assist.preset.slides.text")],
+  ];
+}
+function localChunkLabel(count) {
+  if (count === 1) return format("assist.localChunks.one", { count });
+  return format("assist.localChunks.many", { count });
+}
+function sourcesLabel(count) {
+  if (count === 1) return format("assist.sources.one", { count });
+  return format("assist.sources.many", { count });
+}
+function searchFoundLabel(count) {
+  if (count === 1) return format("assist.searchFound.one", { count });
+  return format("assist.searchFound.many", { count });
+}
 const profiles = {
   chat: {
     enabled: false,
@@ -82,13 +60,12 @@ const ATTACH_EXTENSIONS = new Set(ATTACH_ACCEPT.split(","));
 const ATTACH_LIMIT = 4;
 const ATTACH_BYTES = 12 * 1024 ** 2;
 export function attachmentRejection(file, count) {
-  if (count >= ATTACH_LIMIT) return "Use até quatro anexos por mensagem.";
-  if (Number(file?.size) > ATTACH_BYTES) return file.name + ": limite de 12 MiB.";
+  if (count >= ATTACH_LIMIT) return t("assist.reject.limit");
+  if (Number(file?.size) > ATTACH_BYTES) return format("assist.reject.size", { name: file.name });
   const name = String(file?.name || "");
   const dot = name.lastIndexOf(".");
   const ext = dot >= 0 ? name.slice(dot).toLowerCase() : "";
-  if (!ATTACH_EXTENSIONS.has(ext))
-    return "Use PDF, DOCX, XLSX, CSV, texto ou arquivos de código.";
+  if (!ATTACH_EXTENSIONS.has(ext)) return t("assist.reject.type");
   return "";
 }
 export function createChatAssist({
@@ -117,7 +94,7 @@ export function createChatAssist({
     const d = document.createElement("dialog");
     d.id = "chat-assist-dialog";
     d.className = "chat-assist-dialog";
-    d.innerHTML = `<div class="dialog-head"><h2>${E(title)}</h2><button class="icon-button" data-assist-close aria-label="Fechar painel">×</button></div>${body}`;
+    d.innerHTML = `<div class="dialog-head"><h2>${E(title)}</h2><button class="icon-button" data-assist-close aria-label="${E(t("assist.close"))}">×</button></div>${body}`;
     document.body.append(d);
     d.querySelector("[data-assist-close]").onclick = () => d.close();
     d.showModal();
@@ -177,26 +154,30 @@ export function createChatAssist({
       )
       .forEach((b) => (b.disabled = isBusy() || uploading));
   }
+  function attachmentTitle(a) {
+    const label = localChunkLabel(a.pages.length);
+    return label + (a.truncated ? t("assist.partialRead") : "");
+  }
   function extras(m) {
     return (
       (m.attachments?.length
-        ? `<div class="message-attachments">${m.attachments.map((a) => `<span title="${E(a.pages.length + " trechos locais" + (a.truncated ? " · leitura parcial" : ""))}">${E(a.name)}${a.truncated ? " · parcial" : ""}</span>`).join("")}</div>`
+        ? `<div class="message-attachments">${m.attachments.map((a) => `<span title="${E(attachmentTitle(a))}">${E(a.name)}${a.truncated ? t("assist.partial") : ""}</span>`).join("")}</div>`
         : "") +
       (m.sources?.length
-        ? `<details class="chat-sources"><summary>${m.sources.length} trechos consultados nos anexos</summary>${m.sources.map((s) => `<div><strong>[${E(s.citation)}] ${E(s.name)}</strong><small>${E(s.location)}</small><blockquote>${E(s.text)}</blockquote></div>`).join("")}</details>`
+        ? `<details class="chat-sources"><summary>${E(sourcesLabel(m.sources.length))}</summary>${m.sources.map((s) => `<div><strong>[${E(s.citation)}] ${E(s.name)}</strong><small>${E(s.location)}</small><blockquote>${E(s.text)}</blockquote></div>`).join("")}</details>`
         : "")
     );
   }
   function actions(m) {
     return m.status !== "pending"
-      ? `<button class="quiet" data-assist-fork="${m.id}" data-edit="${m.role === "user"}">${m.role === "user" ? "Editar em nova conversa" : "Ramificar daqui"}</button>${m.role === "assistant" && m.status === "complete" ? `<button class="quiet" data-assist-project="${m.id}">Salvar em Projetos · Pro</button>` : ""}`
+      ? `<button class="quiet" data-assist-fork="${m.id}" data-edit="${m.role === "user"}">${m.role === "user" ? t("assist.editFork") : t("assist.fork")}</button>${m.role === "assistant" && m.status === "complete" ? `<button class="quiet" data-assist-project="${m.id}">${t("assist.saveProject")}</button>` : ""}`
       : "";
   }
   async function memory() {
     const chat = await ensureChat();
     const d = dialog(
-      "Memória desta conversa",
-      `<p>Fatos e preferências que você quer manter nas próximas respostas. Você controla este texto; a IA não o altera sozinha.</p><form id="chat-memory-form"><textarea id="chat-memory-text" rows="8" maxlength="6000" placeholder="Ex.: este projeto usa Python; prefiro explicações curtas…">${E(chat.memory || "")}</textarea><p class="muted">Até 6.000 caracteres. A memória fica somente nesta conversa e acompanha suas ramificações.</p><button class="primary">Salvar memória</button><p role="status" class="assist-error"></p></form>`,
+      t("assist.memoryTitle"),
+      `<p>${t("assist.memoryBody")}</p><form id="chat-memory-form"><textarea id="chat-memory-text" rows="8" maxlength="6000" placeholder="${E(t("assist.memoryPlaceholder"))}">${E(chat.memory || "")}</textarea><p class="muted">${t("assist.memoryNote")}</p><button class="primary">${t("assist.memorySave")}</button><p role="status" class="assist-error"></p></form>`,
     );
     d.querySelector("form").onsubmit = async (e) => {
       e.preventDefault();
@@ -208,7 +189,7 @@ export function createChatAssist({
           body: { memory: $("#chat-memory-text").value },
         });
         d.close();
-        toast("Memória salva para as próximas respostas.");
+        toast(t("assist.memorySaved"));
       } catch (e) {
         d.querySelector(".assist-error").textContent = e.message;
       } finally {
@@ -229,10 +210,10 @@ export function createChatAssist({
         )
         .slice(0, 100);
     } catch {}
-    const all = [...presets.map(([name, text]) => ({ name, text })), ...saved];
+    const all = [...presets().map(([name, text]) => ({ name, text })), ...saved];
     const d = dialog(
-      "Comandos reutilizáveis",
-      `<p>Escolha um comando, ajuste o texto e leve-o ao rascunho. Nenhuma mensagem é enviada automaticamente.</p><div class="prompt-workspace"><aside><input id="chat-prompt-search" placeholder="Buscar comando" aria-label="Buscar comando"><div id="chat-prompt-list"></div></aside><section><label>Nome<input id="chat-prompt-name" maxlength="80" placeholder="Meu comando"></label><label>Instrução<textarea id="chat-prompt-text" rows="8" maxlength="6000"></textarea></label><div class="actions"><button class="primary" id="chat-prompt-use">Usar no rascunho</button><button class="secondary" id="chat-prompt-save">Salvar como novo</button></div><p id="chat-prompt-status" role="status"></p></section></div>`,
+      t("assist.promptsTitle"),
+      `<p>${t("assist.promptsBody")}</p><div class="prompt-workspace"><aside><input id="chat-prompt-search" placeholder="${E(t("assist.promptsSearch"))}" aria-label="${E(t("assist.promptsSearch"))}"><div id="chat-prompt-list"></div></aside><section><label>${t("assist.promptsName")}<input id="chat-prompt-name" maxlength="80" placeholder="${E(t("assist.promptsNamePlaceholder"))}"></label><label>${t("assist.promptsInstruction")}<textarea id="chat-prompt-text" rows="8" maxlength="6000"></textarea></label><div class="actions"><button class="primary" id="chat-prompt-use">${t("assist.promptsUse")}</button><button class="secondary" id="chat-prompt-save">${t("assist.promptsSave")}</button></div><p id="chat-prompt-status" role="status"></p></section></div>`,
     );
     const list = () => {
       $("#chat-prompt-list").innerHTML = all
@@ -269,12 +250,11 @@ export function createChatAssist({
       const name = $("#chat-prompt-name").value.trim(),
         text = $("#chat-prompt-text").value.trim();
       if (!name || !text) {
-        $("#chat-prompt-status").textContent = "Preencha nome e instrução.";
+        $("#chat-prompt-status").textContent = t("assist.promptsNeedBoth");
         return;
       }
       if (saved.length >= 100) {
-        $("#chat-prompt-status").textContent =
-          "Limite de 100 comandos pessoais.";
+        $("#chat-prompt-status").textContent = t("assist.promptsLimit");
         return;
       }
       try {
@@ -282,23 +262,21 @@ export function createChatAssist({
         localStorage.setItem("localneuron-prompts", JSON.stringify(saved));
         all.push({ name, text });
         list();
-        $("#chat-prompt-status").textContent =
-          "Comando salvo neste dispositivo.";
+        $("#chat-prompt-status").textContent = t("assist.promptsSaved");
       } catch (e) {
-        $("#chat-prompt-status").textContent =
-          "Não foi possível salvar neste dispositivo.";
+        $("#chat-prompt-status").textContent = t("assist.promptsSaveFailed");
       }
     };
   }
   function search() {
     const chat = getChat();
     if (!chat?.messages.length) {
-      toast("Esta conversa ainda não tem mensagens.");
+      toast(t("assist.searchEmpty"));
       return;
     }
     const d = dialog(
-      "Buscar nesta conversa",
-      '<input id="chat-message-search" type="search" placeholder="Texto da mensagem" aria-label="Buscar texto na conversa"><p id="chat-search-count" role="status"></p><div id="chat-message-results"></div>',
+      t("assist.searchTitle"),
+      `<input id="chat-message-search" type="search" placeholder="${E(t("assist.searchPlaceholder"))}" aria-label="${E(t("assist.searchLabel"))}"><p id="chat-search-count" role="status"></p><div id="chat-message-results"></div>`,
     );
     $("#chat-message-search").oninput = () => {
       const q = $("#chat-message-search").value.toLocaleLowerCase().trim();
@@ -314,12 +292,13 @@ export function createChatAssist({
           )
         : [];
       $("#chat-search-count").textContent =
-        matches.length + " mensagens encontradas" + (matches.length>100?" · mostrando as primeiras 100":"");
+        searchFoundLabel(matches.length) +
+        (matches.length > 100 ? t("assist.searchFound.more") : "");
       $("#chat-message-results").innerHTML = matches
         .slice(0, 100)
         .map(
           (m) =>
-            `<button class="chat-search-result" data-jump-message="${m.id}"><strong>${m.role === "user" ? "Você" : "IA"}</strong><span>${E(m.content.slice(Math.max(0, m.content.toLocaleLowerCase().indexOf(q) - 50), Math.max(0, m.content.toLocaleLowerCase().indexOf(q) - 50) + 220))}</span></button>`,
+            `<button class="chat-search-result" data-jump-message="${m.id}"><strong>${m.role === "user" ? t("assist.searchYou") : t("assist.searchAi")}</strong><span>${E(m.content.slice(Math.max(0, m.content.toLocaleLowerCase().indexOf(q) - 50), Math.max(0, m.content.toLocaleLowerCase().indexOf(q) - 50) + 220))}</span></button>`,
         )
         .join("");
     };
@@ -341,7 +320,7 @@ export function createChatAssist({
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result).split(",")[1]);
-      reader.onerror = () => reject(Error("Não foi possível ler o arquivo."));
+      reader.onerror = () => reject(Error(t("assist.readFailed")));
       reader.readAsDataURL(file);
     });
   }
@@ -420,7 +399,7 @@ export function createChatAssist({
         });
         files.set(result.id, result.attachments);
         await onFork(result);
-        toast("Nova conversa criada; a original foi preservada.");
+        toast(t("assist.forked"));
       }
       if (b.dataset.assistProject && !isBusy()) {
         b.disabled = true;

@@ -84,6 +84,8 @@ A narração usa a voz do sistema e não baixa a voz Faber. Quando o sherpa-onnx
 
 **Qual modelo devo baixar primeiro?** Um modelo de texto pequeno em Q4 que caiba com folga na sua RAM. A ficha mostra a estimativa, mas ela não substitui um teste real.
 
+**Preciso de placa de vídeo (GPU)?** Não é obrigatório: o motor de texto usa Metal no Mac com Apple Silicon e roda na CPU nos pacotes de Windows e Linux x64, onde a execução ainda está em validação. O desempenho depende do seu hardware e do modelo; veja [plataformas](docs/plataformas.md).
+
 **O modelo não carrega ou está lento. O que faço?** Troque primeiro por um modelo menor em Q4 que caiba com folga na sua RAM; a ficha mostra a estimativa. Feche outros aplicativos pesados e tente de novo. Modelos muito grandes ficam como opção avançada. Veja [modelos](docs/modelos.md).
 
 **O Chat lê PDFs e arquivos de texto?** Sim: dá para anexar PDF, texto, DOCX, planilhas e arquivos de código; o conteúdo é dividido em trechos no seu computador e o modelo consulta esses trechos na conversa. Com um modelo de embeddings instalado, os PDFs e textos também ganham busca semântica. Ao excluir a conversa, o índice do anexo também é apagado.
@@ -99,6 +101,8 @@ A narração usa a voz do sistema e não baixa a voz Faber. Quando o sherpa-onnx
 **Funciona no Mac Intel?** Não. O pacote Mac é só para Apple Silicon.
 
 **Por que o sistema mostra um aviso ao abrir?** Os pacotes da alfa ainda não têm assinatura de distribuição. O Mac tem assinatura ad hoc, sem notarização Apple. Confira a origem e o SHA-256 antes de abrir.
+
+**Como atualizo o LocalNeuron?** O app só avisa e não instala sozinho: em Configurações, Atualizações, você liga o aviso (ele vem desligado) ou verifica na hora e abre a página de download. Feche o app, baixe o pacote novo, confira o SHA-256 no `SHA256SUMS.txt` da versão e substitua só o aplicativo; a pasta de dados, com conversas e modelos, continua onde está.
 
 **Onde mudo modelos, API e conexões?** Dentro do aplicativo. O site público só explica as configurações e não recebe dados seus. Não há senha do aplicativo para alterar.
 
