@@ -106,6 +106,8 @@ A narração usa a voz do sistema e não baixa a voz Faber. Quando o sherpa-onnx
 
 **Onde mudo modelos, API e conexões?** Dentro do aplicativo. O site público só explica as configurações e não recebe dados seus. Não há senha do aplicativo para alterar.
 
+**Como mudo o idioma do app?** Em Configurações, Idioma, escolha Automático, Português (Brasil) ou English. O app tem português do Brasil e inglês; no automático, ele segue o idioma do sistema. O site tem mais idiomas que o app: também Español, Français, Deutsch, 日本語 e 中文.
+
 ## Privacidade e segurança
 
 Conversas e arquivos ficam no espaço local. Downloads, pesquisa web, MCP e APIs externas se comunicam apenas com os serviços que você escolher. O painel administrativo escuta em loopback e exige sessão. A Minha API é separada e fica desligada por padrão. O EXO usa a autenticação do projeto upstream: a identificação de rede não é senha. Use uma rede privada confiável ou VPN e não exponha essas portas diretamente à internet.
