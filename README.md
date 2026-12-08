@@ -88,6 +88,8 @@ A narração usa a voz do sistema e não baixa a voz Faber. Quando o sherpa-onnx
 
 **O modelo não carrega ou está lento. O que faço?** Troque primeiro por um modelo menor em Q4 que caiba com folga na sua RAM; a ficha mostra a estimativa. Feche outros aplicativos pesados e tente de novo. Modelos muito grandes ficam como opção avançada. Veja [modelos](docs/modelos.md).
 
+**Dá para apagar um modelo pelo app para liberar espaço?** Não: o LocalNeuron não tem essa opção. Em Trabalhar, Modelos, na seção **Disponíveis no computador e na rede**, o botão **Liberar memória** só tira a IA da RAM; o modelo continua no disco.
+
 **O Chat lê PDFs e arquivos de texto?** Sim: dá para anexar PDF, texto, DOCX, planilhas e arquivos de código; o conteúdo é dividido em trechos no seu computador e o modelo consulta esses trechos na conversa. Com um modelo de embeddings instalado, os PDFs e textos também ganham busca semântica. Ao excluir a conversa, o índice do anexo também é apagado.
 
 **Meus dados ficam protegidos?** Conversas e arquivos ficam no seu computador. O cofre dos segredos é cifrado com uma chave aleatória guardada pelo sistema, **não todas as conversas**. Proteja também a sua conta do sistema e faça backup da pasta de dados com o app fechado.
