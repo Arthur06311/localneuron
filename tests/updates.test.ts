@@ -130,19 +130,21 @@ test('Manifesto excessivo ou inválido não produz link de instalação',async()
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
 
-test('O feed gerado do catálogo único é aceito e não avisa Mac só com o Linux 0.27',async()=>{
+test('O feed gerado do catálogo único é aceito e não oferece a 0.29.0 enquanto os arquivos estão indisponíveis',async()=>{
  const release=releaseManifest(JSON.parse(readFileSync(new URL('../../catalog/releases.json',import.meta.url),'utf8')));
- assert.equal(platformOffer(release,linuxTarget)?.filename,'LocalNeuron-Linux-x64.deb');
- assert.equal(platformOffer(release,macTarget)?.version,'0.26.0');
+ assert.equal(release.version,'0.29.0');
+ assert.equal(platformOffer(release,linuxTarget),null);
+ assert.equal(platformOffer(release,macTarget),null);
+ assert.equal(platformOffer(release,windowsTarget),null);
  const parent=mkdtempSync(join(tmpdir(),'neuron-updates-feed-'));
  const macDir=join(parent,'mac'),linuxDir=join(parent,'linux');
  mkdirSync(macDir);mkdirSync(linuxDir);
  try{
-  const mac=new Updates(macDir,'0.27.0',async()=>Response.json(release),macTarget);
+  const mac=new Updates(macDir,'0.28.1',async()=>Response.json(release),macTarget);
   await mac.check(true);
   assert.equal(mac.status().available,false);
-  const linux=new Updates(linuxDir,'0.26.0',async()=>Response.json(release),linuxTarget);
+  const linux=new Updates(linuxDir,'0.28.1',async()=>Response.json(release),linuxTarget);
   await linux.check(true);
-  assert.equal(linux.status().available,true);
+  assert.equal(linux.status().available,false);
  }finally{rmSync(parent,{recursive:true,force:true});}
 });
